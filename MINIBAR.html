@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Bar - Hotel Capitolio del Llano</title>
+    <style>
+        :root {
+            --primary: #1e3a5f;      /* Azul oscuro corporativo */
+            --accent: #b89742;       /* Dorado de contraste */
+            --bg: #f4f4f4;
+            --text: #333;
+            --danger: #d32f2f;       /* Rojo para el botón de eliminar */
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.8;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 2rem;
+        }
+
+        /* Categorías (Botones principales) */
+        .categories-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 1rem;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border: 2px solid var(--primary);
+            background-color: white;
+            color: var(--primary);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background-color: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .category-btn.active {
+            border-color: var(--accent);
+        }
+
+        /* Grid de Productos */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.05);
+            border: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.3s;
+        }
+
+        .product-card:hover {
+            transform: scale(1.02);
+        }
+
+        .product-card h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        .product-card .price {
+            color: #1e88e5;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .add-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .add-btn:hover {
+            background-color: #9a7d32;
+        }
+
+        /* Lateral: Lista de consumos */
+        .order-summary {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+            border-top: 4px solid var(--accent);
+        }
+
+        .order-summary h2 {
+            margin-top: 0;
+            font-size: 1.3rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .cart-items {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 0.9rem;
+            gap: 5px;
+        }
+
+        .cart-item-info {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .cart-item-price {
+            font-weight: bold;
+            white-space: nowrap;
+            margin-right: 5px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 2px 5px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .delete-btn:hover {
+            background-color: #ffebee;
+        }
+
+        .total-box {
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--primary);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: 0.3s;
+        }
+
+        .calculate-btn:hover {
+            background-color: #1565c0;
+        }
+
+        /* Administrador */
+        header { position: relative; }
+        .admin-btn { position: absolute; top: 10px; right: 10px; background: transparent; color: white;
+            border: 1px solid var(--accent); border-radius: 8px; padding: 0.4rem 0.8rem; cursor: pointer; }
+        .admin-panel { max-width: 1200px; margin: 1rem auto 0; padding: 1rem; background: white;
+            border-radius: 12px; border-top: 4px solid var(--accent); box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .admin-panel[hidden] { display: none; }
+        .admin-panel form { display: flex; gap: 10px; flex-wrap: wrap; }
+        .admin-panel input, .admin-panel select { padding: 0.6rem; border: 1px solid #ccc; border-radius: 8px; flex: 1; min-width: 150px; }
+        .remove-product-btn { background: var(--danger); color: white; border: none; border-radius: 8px;
+            padding: 0.5rem; margin-top: 0.5rem; cursor: pointer; font-weight: bold; }
+
+        .login-dialog { border: none; border-top: 4px solid var(--accent); border-radius: 12px; padding: 1.5rem;
+            width: min(320px, 85vw); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .login-dialog::backdrop { background: rgba(0,0,0,0.5); }
+        .login-dialog h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary); }
+        .login-dialog input { width: 100%; box-sizing: border-box; padding: 0.7rem; border: 1px solid #ccc; border-radius: 8px; }
+        .login-dialog p { color: var(--danger); min-height: 1.2em; margin: 0.5rem 0; }
+        .login-dialog div { display: flex; justify-content: flex-end; gap: 10px; }
+        .login-dialog button[type="button"]:not(.remove-product-btn) { border: 1px solid #ccc; background: white; border-radius: 8px; padding: 0.6rem 1rem; cursor: pointer; }
+
+        header p.notice { display: inline-block; opacity: 1; margin-top: 0.8rem; padding: 0.6rem 1rem;
+            background: #ffd600; color: #1e3a5f; font-weight: bold; font-size: 1.15rem; border-radius: 8px; }
+        .search-box { width: 100%; box-sizing: border-box; padding: 0.8rem 1rem; margin-bottom: 1.5rem;
+            font-size: 1rem; border: 2px solid var(--primary); border-radius: 10px; }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .categories-nav {
+                grid-template-columns: 1fr 1fr;
+                display: grid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>MINI BAR, HOTEL CAPITOLIO DEL LLANO</h1>
+        <p class="notice">Simule su consumo y valor, para pedir marque 0 en el citófono 📞</p>
+        <button type="button" class="admin-btn" id="admin-btn" onclick="toggleAdmin()">🔒 Admin</button>
+    </header>
+
+    <dialog class="login-dialog" id="login-dialog">
+        <form id="login-form" onsubmit="login(event)">
+            <h2>Acceso de administrador</h2>
+            <input type="password" id="login-pass" placeholder="Contraseña" autocomplete="off" required autofocus>
+            <p id="login-error" role="alert"></p>
+            <div>
+                <button type="button" onclick="document.getElementById('login-dialog').close()">Cancelar</button>
+                <button type="submit" class="add-btn">Ingresar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="login-dialog" id="delete-dialog">
+        <h2 id="delete-text"></h2>
+        <div>
+            <button type="button" onclick="document.getElementById('delete-dialog').close()">Cancelar</button>
+            <button type="button" class="remove-product-btn" id="delete-yes">Sí, borrar</button>
+        </div>
+    </dialog>
+
+    <section class="admin-panel" id="admin-panel" hidden>
+        <h2>Agregar producto</h2>
+        <form onsubmit="addProduct(event)">
+            <select id="new-category">
+                <option value="bebidas">Bebidas</option>
+                <option value="comida">Papas fritas</option>
+                <option value="golosinas">Golosinas</option>
+                <option value="aseo">Productos de aseo</option>
+            </select>
+            <input id="new-name" placeholder="Nombre del producto" maxlength="60" required>
+            <input id="new-price" type="number" min="1" step="1" placeholder="Precio en pesos" required>
+            <button type="submit" class="add-btn">➕ Guardar producto</button>
+        </form>
+        <p>Para borrar un producto use el botón rojo que aparece en su tarjeta.</p>
+    </section>
+
+    <div class="container">
+        <!-- Menú Principal -->
+        <main>
+            <div class="categories-nav">
+                <button class="category-btn active" onclick="filterCategory('bebidas', this)">🍹 BEBIDAS</button>
+                <button class="category-btn" onclick="filterCategory('comida', this)">🍔 PAPAS FRITAS</button>
+                <button class="category-btn" onclick="filterCategory('golosinas', this)">🍫 GOLOSINAS</button>
+                <button class="category-btn" onclick="filterCategory('aseo', this)">🧴 PRODUCTOS DE ASEO</button>
+            </div>
+
+            <input type="search" id="search" class="search-box" placeholder="🔍 Buscar producto por nombre"
+                   aria-label="Buscar producto por nombre" oninput="renderProducts(currentCategory)">
+
+            <div class="products-grid" id="products-container">
+                <!-- Generado por JS -->
+            </div>
+        </main>
+
+        <!-- Sección Lateral de Consumo -->
+        <aside class="order-summary">
+            <h2>Su Consumo</h2>
+            <ul class="cart-items" id="cart-items">
+                <li id="empty-message" style="color: #888; text-align: center; padding: 1rem;">No ha seleccionado productos</li>
+            </ul>
+            <div class="total-box">
+                <span>Total:</span>
+                <span id="cart-total">0 cop</span>
+            </div>
+            <button class="calculate-btn" onclick="calculateTotal()">🧮 Calcular Precio</button>
+        </aside>
+    </div>
+
+    <script>
+        // BASE DE DATOS EXACTA DE PRODUCTOS
+        const defaultProducts = {
+            bebidas: [
+                { id: "b1", name: "Agua sin gas", price: 2500 },
+                { id: "b2", name: "Agua con gas", price: 2500 },
+                { id: "b3", name: "Agua sin gas grande", price: 3500 },
+                { id: "b4", name: "Avena", price: 2500 },
+                { id: "b5", name: "Aloe", price: 2500 },
+                { id: "b6", name: "Cocacola 1L", price: 5000 },
+                { id: "b7", name: "Colombiana 400ml", price: 3500 },
+                { id: "b8", name: "Cerveza corona", price: 5000 },
+                { id: "b9", name: "Cerveza costeña", price: 5000 },
+                { id: "b10", name: "Gatorade", price: 5000 },
+                { id: "b11", name: "H2O", price: 4000 },
+                { id: "b12", name: "Jugo hit", price: 3500 },
+                { id: "b13", name: "Malta", price: 2500 },
+                { id: "b14", name: "Monster", price: 9000 },
+                { id: "b15", name: "Power Ade", price: 5000 },
+                { id: "b16", name: "Quatro 400ml", price: 3500 },
+                { id: "b17", name: "Refajo", price: 3000 },
+                { id: "b18", name: "Soda", price: 3500 },
+                { id: "b19", name: "Speed Max", price: 3000 },
+                { id: "b20", name: "Mr.Tea", price: 3000 }
+            ],
+            comida: [
+                { id: "c1", name: "Cheestres", price: 2500 },
+                { id: "c2", name: "Chetos", price: 2500 },
+                { id: "c3", name: "Choclitos", price: 2500 },
+                { id: "c4", name: "De Todito", price: 3000 },
+                { id: "c5", name: "Doritos", price: 2500 },
+                { id: "c6", name: "Margaritas", price: 2500 },
+                { id: "c7", name: "Natuchips", price: 2500 }
+            ],
+            golosinas: [
+                { id: "g1", name: "Chicles", price: 300 },
+                { id: "g2", name: "Brownie", price: 3500 },
+                { id: "g3", name: "Club social", price: 2500 },
+                { id: "g4", name: "Chocorrramo", price: 3000 },
+                { id: "g5", name: "Chokis", price: 2500 },
+                { id: "g6", name: "Gala", price: 2500 },
+                { id: "g7", name: "Hallls", price: 300 },
+                { id: "g8", name: "Mani moto", price: 2500 },
+                { id: "g9", name: "Oreo", price: 2500 },
+                { id: "g10", name: "Trululu", price: 2500 },
+                { id: "g11", name: "Ponque Ramox2", price: 2500 }
+            ],
+            aseo: [
+                { id: "a1", name: "Cepillo de dientes", price: 3500 },
+                { id: "a2", name: "Crema de peinar", price: 2000 },
+                { id: "a3", name: "Crema dental pequeña", price: 2500 },
+                { id: "a4", name: "Crema dental Mediana", price: 4500 },
+                { id: "a5", name: "Desodorante", price: 2000 },
+                { id: "a6", name: "Gel", price: 2000 },
+                { id: "a7", name: "Jabon de baño", price: 4500 },
+                { id: "a8", name: "Shampoo", price: 2000 },
+                { id: "a9", name: "Presto barba", price: 5500 },
+                { id: "a10", name: "Protectores 1 UNIDAD", price: 200 },
+                { id: "a11", name: "Condones", price: 4500 }
+            ]
+        };
+
+        // Productos guardados en este equipo (si no hay, se usan los originales)
+        const STORAGE_KEY = 'minibar-productos';
+        let productsData = loadProducts();
+        let currentCategory = 'bebidas';
+        let isAdmin = false;
+        let cart = [];
+
+        function loadProducts() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (saved && Object.keys(defaultProducts).every(k => Array.isArray(saved[k]))) return saved;
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(defaultProducts));
+        }
+
+        function saveProducts() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(productsData));
+            } catch (e) {
+                alert("Este navegador no permite guardar: el cambio se perderá al recargar.");
+            }
+        }
+
+        // Huella (hash) de la contraseña de administrador
+        const PASS_HASH = '69994807984cf0679de2d242b7c63b3e8cb05f1ab8d44d6a1ad9da969fb2ceb0';
+
+        async function hashText(text) {
+            const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+            return Array.from(new Uint8Array(bytes)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function toggleAdmin() {
+            if (isAdmin) {
+                setAdmin(false);
+                return;
+            }
+            document.getElementById('login-form').reset();
+            document.getElementById('login-error').textContent = '';
+            document.getElementById('login-dialog').showModal();
+        }
+
+        async function login(event) {
+            event.preventDefault();
+            const input = document.getElementById('login-pass');
+            if (await hashText(input.value) !== PASS_HASH) {
+                document.getElementById('login-error').textContent = 'Contraseña incorrecta.';
+                input.select();
+                return;
+            }
+            document.getElementById('login-dialog').close();
+            setAdmin(true);
+        }
+
+        function setAdmin(value) {
+            isAdmin = value;
+            document.getElementById('admin-panel').hidden = !value;
+            document.getElementById('admin-btn').textContent = value ? '🔓 Salir de admin' : '🔒 Admin';
+            renderProducts(currentCategory);
+        }
+
+        function addProduct(event) {
+            event.preventDefault();
+            if (!isAdmin) return;
+            const category = document.getElementById('new-category').value;
+            const name = document.getElementById('new-name').value.trim();
+            const price = Number(document.getElementById('new-price').value);
+            if (!name || !Number.isInteger(price) || price <= 0) return alert("Escriba un nombre y un precio válido.");
+
+            productsData[category].push({ id: 'n' + Date.now(), name, price });
+            saveProducts();
+            event.target.reset();
+            const index = Object.keys(defaultProducts).indexOf(category);
+            filterCategory(category, document.querySelectorAll('.category-btn')[index]);
+        }
+
+        function deleteProduct(id) {
+            if (!isAdmin) return;
+            const category = Object.keys(productsData).find(k => productsData[k].some(p => p.id === id));
+            if (!category) return;
+            const product = productsData[category].find(p => p.id === id);
+            document.getElementById('delete-text').textContent = `¿Borrar "${product.name}" del menú?`;
+            document.getElementById('delete-yes').onclick = () => removeProduct(category, id);
+            document.getElementById('delete-dialog').showModal();
+        }
+
+        function removeProduct(category, id) {
+            document.getElementById('delete-dialog').close();
+            if (!isAdmin) return;
+            productsData[category] = productsData[category].filter(p => p.id !== id);
+            cart = cart.filter(item => item.id !== id);
+            saveProducts();
+            updateCartUI();
+            renderProducts(currentCategory);
+        }
+
+        // Evita que un nombre con comillas o símbolos dañe la página
+        function escapeHTML(text) {
+            return String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+        }
+
+        // Formato con separador de miles colombiano
+        function formatCOP(number) {
+            return number.toLocaleString('es-CO');
+        }
+
+        // Mostrar productos en la cuadrícula
+        function renderProducts(category) {
+            currentCategory = category;
+            const container = document.getElementById('products-container');
+            container.innerHTML = ''; 
+
+            // Con texto en el buscador se busca en todas las categorías, sin importar tildes ni mayúsculas
+            const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            const query = plain(document.getElementById('search').value.trim());
+            const products = query
+                ? Object.values(productsData).flat().filter(p => plain(p.name).includes(query))
+                : productsData[category];
+
+            if (products.length === 0) {
+                container.innerHTML = '<p>No se encontraron productos.</p>';
+            }
+            
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <h3>${escapeHTML(product.name)}</h3>
+                    <div class="price">${formatCOP(product.price)} cop</div>
+                    <button class="add-btn">Agregar</button>
+                `;
+                card.querySelector('.add-btn').onclick = () => addToCart(product.id, product.name, product.price);
+                if (isAdmin) {
+                    const remove = document.createElement('button');
+                    remove.className = 'remove-product-btn';
+                    remove.textContent = 'Borrar producto';
+                    remove.onclick = () => deleteProduct(product.id);
+                    card.appendChild(remove);
+                }
+                container.appendChild(card);
+            });
+        }
+
+        // Navegación entre categorías
+        function filterCategory(category, buttonElement) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            buttonElement.classList.add('active');
+            document.getElementById('search').value = '';
+            renderProducts(category);
+        }
+
+        // Añadir al consumo
+        function addToCart(id, name, price) {
+            const existingItem = cart.find(item => item.id === id);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ id, name, price, quantity: 1 });
+            }
+
+            updateCartUI();
+        }
+
+        // NUEVA FUNCIÓN: Eliminar una unidad o el producto del consumo
+        function removeFromCart(id) {
+            const existingItem = cart.find(item => item.id === id);
+
+            if (existingItem) {
+                if (existingItem.quantity > 1) {
+                    existingItem.quantity -= 1;
+                } else {
+                    cart = cart.filter(item => item.id !== id);
+                }
+            }
+
+            updateCartUI();
+        }
+
+        // Actualizar interfaz lateral
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<li id="empty-message" style="color: #888; text-align: center; padding: 1rem;">No ha seleccionado productos</li>';
+                cartTotal.innerText = "0 cop";
+                return;
+            }
+
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                const li = document.createElement('li');
+                li.className = 'cart-item';
+                li.innerHTML = `
+                    <div class="cart-item-info">
+                        <span>${escapeHTML(item.name)}</span>
+                        <small style="color:#666;">Cant: ${item.quantity}</small>
+                    </div>
+                    <span class="cart-item-price">${formatCOP(itemTotal)} cop</span>
+                    <button class="delete-btn" onclick="removeFromCart('${item.id}')" title="Eliminar uno">🗑️</button>
+                `;
+                cartItemsContainer.appendChild(li);
+            });
+
+            cartTotal.innerText = `${formatCOP(total)} cop`;
+        }
+
+        // NUEVA ACCIÓN: Calcular Precio y arrojar resumen
+        function calculateTotal() {
+            if (cart.length === 0) {
+                alert("La lista de consumo está vacía. Agregue productos para calcular.");
+                return;
+            }
+
+            let total = 0;
+            let resumen = "📄 RESUMEN DE CONSUMO MINI BAR:\n\n";
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                resumen += `• ${item.name} (x${item.quantity}) - ${formatCOP(itemTotal)} cop\n`;
+            });
+
+            resumen += `\n----------------------------------\n`;
+            resumen += `VALOR TOTAL: ${formatCOP(total)} cop`;
+
+            alert(resumen);
+        }
+
+        // Inicio por defecto con bebidas
+        window.onload = () => {
+            renderProducts('bebidas');
+        };
+    </script>
+
+</body>
+</html>
